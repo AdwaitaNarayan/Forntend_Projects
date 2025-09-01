@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odia Unicode to ASCII/Akruti Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        textarea,
+        #output {
+            width: 80%;
+            height: 150px;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .convert-btn {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .copy-btn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .download-btn {
+            background-color: #ffc107;
+            color: black;
+        }
+
+        #output {
+            background-color: white;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Odia Unicode to ASCII/Akruti Converter</h2>
+    <textarea id="unicodeInput" placeholder="Paste Odia Unicode text here..."></textarea>
+    <br>
+    <button class="convert-btn" onclick="convertToAkruti()">Convert</button>
+    <button class="copy-btn" onclick="copyText()">Copy</button>
+    <button class="download-btn" onclick="downloadText()">Download</button>
+    <br>
+    <div id="output"></div>
+
+    <script>
+        function convertToAkruti() {
+            let unicodeText = document.getElementById("unicodeInput").value;
+            let convertedText = unicodeToAkruti(unicodeText);
+            document.getElementById("output").innerText = convertedText;
+        }
+
+        function unicodeToAkruti(text) {
+            let conversionMap = {
+                'ଅ': '@', 'ଆ': '@û', 'ଇ': 'A', 'ଈ': 'B', 'ଉ': 'C', 'ଊ': 'D',
+                'ଏ': 'G', 'ଐ': 'H', 'ଓ': 'I', 'ଔ': 'J',
+                'କ': 'K', 'ଖ': 'L', 'ଗ': 'M', 'ଘ': 'N', 'ଙ': 'O',
+                'ଚ': 'P', 'ଛ': 'Q', 'ଜ': 'R', 'ଝ': 'S', 'ଞ': 'T',
+                'ଟ': 'U', 'ଠ': 'V', 'ଡ': 'W', 'ଢ': 'X', 'ଣ': 'Y',
+                'ତ': 'Z', 'ଥ': '[', 'ଦ': '\\', 'ଧ': ']', 'ନ': '^',
+                'ପ': '_', 'ଫ': '`', 'ବ': 'a', 'ଭ': 'b', 'ମ': 'c',
+                'ଯ': '~', 'ର': 'e', 'ଲ': 'f', 'ଳ': 'k', 'ଶ': 'g', 'ଷ': 'h', 'ସ': 'i', 'ହ': 'j',
+
+                // Matras (Handling with Consonants)
+                'ା': 'û', 'ି': 'ò', 'ୀ': 'ú', 'ୁ': 'ê', 'ୂ': 'ì',
+                'ୃ': 'é', 'େ': 'ù', 'ୈ': '÷ù', 'ୋ': 'ûù', 'ୌ': 'ø',
+
+                // Special characters
+                '୍': '',  // Halant (removes vowel)
+                '଼': 'ÿ', 'ଽ': '$',
+
+                // Numbers
+                '୦': '0', '୧': '1', '୨': '2', '୩': '3',
+                '୪': '4', '୫': '5', '୬': '6', '୭': '7', '୮': '8', '୯': '9'
+            };
+
+            // Process the text
+            let output = "";
+            for (let i = 0; i < text.length; i++) {
+                let char = text[i];
+                let nextChar = text[i + 1] || '';
+
+                // Handle Halant (If a consonant is followed by '୍', join it with the next character)
+                if (nextChar === '୍') {
+                    output += (conversionMap[char] || char);
+                    continue;
+                }
+
+                // Handle Matras (Check if the next character is a vowel sign)
+                if ('ାିୀୁୂୃେୈୋୌ'.includes(nextChar)) {
+                    output += (conversionMap[char] || char) + (conversionMap[nextChar] || nextChar);
+                    i++; // Skip the next character
+                } else {
+                    output += (conversionMap[char] || char);
+                }
+            }
+            return output;
+        }
+
+        function copyText() {
+            let outputText = document.getElementById("output").innerText;
+            navigator.clipboard.writeText(outputText).then(() => alert("Copied to clipboard!"));
+        }
+
+        function downloadText() {
+            let outputText = document.getElementById("output").innerText;
+            let blob = new Blob([outputText], { type: "text/plain" });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "converted_text.txt";
+            link.click();
+        }
+    </script>
+</body>
+
+</html>
